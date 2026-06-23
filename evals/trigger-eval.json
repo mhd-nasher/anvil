@@ -1,0 +1,36 @@
+{
+  "skill_name": "anvil",
+  "description": "Triggers for deciding what to test, writing tests at the right level, adding coverage to untested code, fixing flaky or failing suites, judging coverage, or doing TDD at any experience level",
+  "queries": [
+    {"id": 1, "query": "Write tests for this Cloud Function that charges with Stripe.", "should_trigger": true},
+    {"id": 2, "query": "What should I test in my booking flow? I don't know where to start.", "should_trigger": true},
+    {"id": 3, "query": "My tests are flaky — they pass locally but fail in CI sometimes.", "should_trigger": true},
+    {"id": 4, "query": "Is my coverage good enough to ship? I'm at 82%.", "should_trigger": true},
+    {"id": 5, "query": "Add test coverage to this untested pricing module.", "should_trigger": true},
+    {"id": 6, "query": "How do I test my Firestore security rules?", "should_trigger": true},
+    {"id": 7, "query": "Test this Flutter widget — the offers list screen.", "should_trigger": true},
+    {"id": 8, "query": "Help me write tests for my Stripe webhook handler.", "should_trigger": true},
+    {"id": 9, "query": "TDD this commission calculation with me.", "should_trigger": true},
+    {"id": 10, "query": "Prove this discount logic works before I push it.", "should_trigger": true},
+    {"id": 11, "query": "Set up testing for my Firebase project from scratch.", "should_trigger": true},
+    {"id": 12, "query": "I found a bug where £0 shows on the admin — how do I lock it down so it never comes back?", "should_trigger": true},
+    {"id": 13, "query": "What's the right level to test this — unit, integration, or end-to-end?", "should_trigger": true},
+    {"id": 14, "query": "My suite takes 9 minutes and people skip it. Help.", "should_trigger": true},
+    {"id": 15, "query": "Should I use the Firebase emulator or mock Firestore in my tests?", "should_trigger": true},
+    {"id": 16, "query": "Write a failing regression test for this payout bug, then I'll fix it.", "should_trigger": true},
+    {"id": 17, "query": "How do I test a function that depends on the current date?", "should_trigger": true},
+    {"id": 18, "query": "I'm a complete beginner — can you walk me through testing my first function?", "should_trigger": true},
+    {"id": 19, "query": "Add edge-case tests for this quantity validator.", "should_trigger": true},
+    {"id": 20, "query": "Review my test suite — are these tests actually meaningful?", "should_trigger": true},
+    {"id": 21, "query": "Test my Next.js checkout route end to end with Playwright.", "should_trigger": true},
+
+    {"id": 22, "query": "How should I structure this new app? I don't know how to design the modules.", "should_trigger": false},
+    {"id": 23, "query": "Review my code style and naming in this pull request.", "should_trigger": false},
+    {"id": 24, "query": "Is my app secure? Audit it for vulnerabilities before launch.", "should_trigger": false},
+    {"id": 25, "query": "Set up CI/CD and a GitHub Actions pipeline to deploy this.", "should_trigger": false},
+    {"id": 26, "query": "Where should I draw the boundaries between my service and data layers?", "should_trigger": false},
+    {"id": 27, "query": "Write a regex to validate UK postcodes.", "should_trigger": false},
+    {"id": 28, "query": "Translate this README into Arabic.", "should_trigger": false},
+    {"id": 29, "query": "Generate marketing copy for our launch email.", "should_trigger": false}
+  ]
+}

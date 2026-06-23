@@ -1,0 +1,34 @@
+# .gitignore for Anvil
+
+# Scratch / working space
+.work/
+scratch/
+
+# Python cache (if scripts are run)
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# Local coverage output (never commit local coverage runs)
+coverage/
+*.lcov
+lcov.info
+.nyc_output/
+htmlcov/
+.coverage

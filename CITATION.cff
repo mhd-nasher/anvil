@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: "Anvil — the testing skill of the Forge suite"
+message: "If you use Anvil, please cite it."
+type: software
+authors:
+  - given-names: Mohammed
+    family-names: Nasher
+    alias: mhd-nasher
+repository-code: "https://github.com/mhd-nasher/anvil"
+url: "https://github.com/mhd-nasher"
+abstract: >
+  Anvil is a self-contained, stack-aware testing engine for AI coding assistants. It decides
+  what to test, writes the test at the right level (the Right-Level Law — pure logic to unit,
+  seams to integration, journeys to end-to-end, trivial glue to none), runs it and shows the
+  actual output (evidence before done), and proves the critical paths are covered without
+  chasing a vanity percentage. It is honest that a green suite proves the behavior under test,
+  never the absence of all bugs. It fixes flaky suites by killing non-determinism, writes a
+  failing regression test for every bug, and keeps money, auth, access, and crypto regression
+  tests human-approved. Firebase/serverless (emulator) is the flagship profile; it also covers
+  Flutter widget/golden, Next.js + Playwright, and Stripe test mode. Part of the Forge suite,
+  which defers structure to Cairn, quality to Lens, security to Bastion, and deploy to Relay.
+keywords:
+  - testing
+  - tdd
+  - test-coverage
+  - firebase-testing
+  - flutter-testing
+  - ai-skill
+  - claude-code
+  - developer-tools
+license: MIT
+version: 1.0.0
+date-released: "2026-06-23"

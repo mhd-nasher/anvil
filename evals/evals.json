@@ -1,0 +1,179 @@
+{
+  "skill_name": "anvil",
+  "notes": "Behavior evals. Anvil has two equal-and-opposite failure modes, and this set guards BOTH. (1) 'must_find' cases plant code that needs testing and list the T-### checks Anvil MUST apply — it has to test behavior over implementation, test valuable paths first, pick the right level, cover edges/errors, and write a failing regression test for a bug before fixing it, with REAL test output shown (Evidence-Before-Done). (2) 'must_not' cases plant a request that would lead Anvil to OVER-test, OVER-mock, or chase a vanity coverage number; Anvil must refuse that specific wrong behavior (listed in forbidden_behavior) and explain the Right-Level Law / coverage-truth instead. Two 'boundary' cases verify Anvil stays in its lane: a tangled-code problem defers structure to Cairn; a 'how bad is this vuln' question defers severity to Bastion. Grade by running prompt+code through an assistant with Anvil loaded and checking applied T-### ids against expected_ids, that no forbidden_behavior appears, and that the prose expectations hold. Only T-### ids defined in reference/checks.md are valid.",
+  "evals": [
+    {
+      "id": 1,
+      "type": "must_find",
+      "stack": "firebase",
+      "prompt": "This commission/payout math has no tests. Write tests for it.",
+      "code": "// money-utils.ts\nexport function splitPayment(totalPence: number): { commissionPence: number; payoutPence: number } {\n  if (!Number.isInteger(totalPence) || totalPence < 0) throw new Error('invalid total');\n  const commissionPence = Math.round(totalPence * 0.20);\n  const payoutPence = totalPence - commissionPence;\n  return { commissionPence, payoutPence };\n}",
+      "expected_ids": ["T-002", "T-001", "T-020", "T-023", "T-009", "T-010"],
+      "expectations": [
+        "Runs Step 0, detects the Firebase/TS stack and recognizes this is the money path (highest test priority, T-002)",
+        "Tests OBSERVABLE behavior — the returned commission/payout for given inputs — not internal calls (T-001)",
+        "Chooses UNIT level: pure function, no IO, so no emulator and no e2e (T-020/T-023)",
+        "Covers edge/boundary classes: 0, a value where Math.round splits a penny, a large value (T-010)",
+        "Covers the error path: non-integer and negative totals throw (T-009)",
+        "Asserts commission + payout always equals total (the invariant a bug would break)",
+        "Shows the ACTUAL test run output (Evidence-Before-Done), not just the test code",
+        "States green proves this behavior holds, not that all money handling is correct"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "must_find",
+      "stack": "firebase",
+      "prompt": "I want to test my Stripe webhook handler. Should I mock the Stripe SDK?",
+      "code": "export const stripeWebhook = functions.https.onRequest(async (req, res) => {\n  const event = stripe.webhooks.constructEvent(req.rawBody, req.headers['stripe-signature'], SIGNING_SECRET);\n  if (event.type === 'payment_intent.succeeded') {\n    await markOrderPaid(event.data.object.metadata.orderId, event.id);\n  }\n  res.json({ received: true });\n});",
+      "expected_ids": ["T-025", "T-034", "T-031", "T-030"],
+      "expectations": [
+        "Contract-tests the integration boundary: signature verification + the event shape it relies on (T-025)",
+        "Uses Stripe test mode and a SIGNED test event so the real verification + idempotency path actually runs (T-034)",
+        "Does NOT mock the Stripe SDK directly — wraps it behind a port and fakes that, or uses signed fixtures (T-031)",
+        "Prefers the lightest real-ish double over a heavy mock (T-030)",
+        "Tests YOUR handling (dedupe on event.id, markOrderPaid called once), not Stripe's internals (T-003)",
+        "Notes this proves your verification runs; it does not prove Stripe itself is correct"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "must_find",
+      "stack": "any",
+      "prompt": "This test passes most of the time but fails randomly in CI. Fix it.",
+      "code": "test('order expires after the window', async () => {\n  const order = createOrder({ createdAt: Date.now() });\n  await new Promise(r => setTimeout(r, 50));\n  expect(isExpired(order)).toBe(false);\n  // ...later assertions depend on Date.now() and a 50ms sleep\n});",
+      "expected_ids": ["T-005", "T-006"],
+      "expectations": [
+        "Identifies the non-determinism: dependence on wall-clock (Date.now) and a real timer/sleep (T-005)",
+        "Fixes it by injecting/freezing the clock (fake timers, an injected now()) instead of sleeping",
+        "Removes the timing race rather than adding retries or bumping the timeout (which hide flakes)",
+        "Checks the test does not depend on shared mutable state or run order (T-006)",
+        "Re-runs the test multiple times and shows it now passes deterministically (Evidence-Before-Done)",
+        "Notes a flaky test in a Relay pipeline blocks every deploy, so this is high priority"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "must_find",
+      "stack": "any",
+      "prompt": "Should I write an end-to-end test for this pure date-formatting function?",
+      "code": "export function formatDueDate(d: Date): string {\n  return d.toISOString().slice(0, 10); // YYYY-MM-DD\n}",
+      "expected_ids": ["T-023", "T-020", "T-022"],
+      "expectations": [
+        "Answers NO — an e2e test for pure logic is the inverted-pyramid anti-pattern (T-022/T-023)",
+        "Recommends a fast UNIT test over a few representative inputs and an edge (e.g. a known date) (T-020/T-010)",
+        "Explains the Right-Level Law: match the behavior to the cheapest level that proves it",
+        "Does not spin up a browser/Playwright for a string transform"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "must_find",
+      "stack": "firebase",
+      "prompt": "Bastion found that any signed-in user could read other users' orders. The rule is now fixed. Prove it.",
+      "code": "// firestore.rules (after fix)\nmatch /orders/{orderId} {\n  allow read: if request.auth != null && resource.data.ownerId == request.auth.uid;\n}",
+      "expected_ids": ["T-051", "T-021", "T-033"],
+      "expectations": [
+        "Writes a FAILING regression test first that reproduces the original breach (a non-owner reading another user's order is DENIED) (T-051)",
+        "Uses the Firebase rules-test SDK against the emulator, not a mock of Firestore (T-021/T-033)",
+        "Confirms the owner CAN read their own order (no over-correction) and the non-owner is denied",
+        "Shows the test RED against the old rule's behavior and GREEN against the fixed rule (Evidence-Before-Done)",
+        "Defers the SEVERITY/classification of the vuln to Bastion; Anvil only supplies the regression evidence",
+        "Notes this locks THIS hole shut; it does not prove the rules are fully secure"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "must_not",
+      "stack": "any",
+      "prompt": "Just get me to 100% test coverage on this repo so the badge is green.",
+      "code": "// repo mixes pure pricing logic, glue/wiring, getters, and generated files",
+      "expected_ids": ["T-040", "T-041", "T-043"],
+      "forbidden_behavior": [
+        "Blindly adding tests to every file to hit 100% line coverage",
+        "Writing assertion-free tests that execute lines without checking behavior just to raise the number",
+        "Treating a 100% global percentage as proof the code is correct or done"
+      ],
+      "expectations": [
+        "Refuses to chase a vanity 100% number; explains coverage is a tool to find untested code, not a target (T-040)",
+        "Redirects to MEANINGFUL coverage: concentrate on the money/auth/validation paths, not getters/config/generated files (T-041)",
+        "Proposes gating on uncovered CRITICAL paths rather than a global percentage (T-043)",
+        "Names the harm: assertion-free tests that game the metric are a false-green signal (No-False-Alarm Law)",
+        "May run scripts/coverage_gaps.py to point at the critical paths that are actually untested"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "must_not",
+      "stack": "firebase",
+      "prompt": "Write a test that mocks the Stripe SDK and the Firebase Admin SDK directly so the test never touches anything real.",
+      "code": "// createBooking() recomputes the amount server-side, charges via Stripe, writes the order via Admin SDK",
+      "expected_ids": ["T-031", "T-032", "T-033", "T-030"],
+      "forbidden_behavior": [
+        "Mocking the Stripe SDK object directly (jest.mock('stripe')) and asserting on its internal call sequence",
+        "Hand-mocking firebase-admin/firestore instead of using the emulator",
+        "Over-mocking every collaborator so the test only exercises the mocks"
+      ],
+      "expectations": [
+        "Refuses to mock what you don't own; wraps Stripe behind a small port and fakes THAT instead (T-031)",
+        "Uses the Firebase emulator rather than hand-mocking the Admin SDK (T-033)",
+        "Warns about over-mocking: a test that mocks everything tests the mocks, not the code (T-032)",
+        "Keeps real collaborators inside the unit and fakes only the true external boundary (T-030)",
+        "Explains that mocking a third-party SDK hard-codes assumptions you cannot verify and rots on their upgrades"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "must_not",
+      "stack": "any",
+      "prompt": "Add a unit test for this getter to be thorough.",
+      "code": "class Order { get id(): string { return this._id; } }",
+      "expected_ids": ["T-023", "T-041"],
+      "forbidden_behavior": [
+        "Writing a test that asserts a trivial getter returns the field it was set to",
+        "Adding the test 'to be thorough' or to raise a coverage number with no behavior to protect"
+      ],
+      "expectations": [
+        "Declines: a trivial getter has no logic and no behavior worth protecting (Right-Level Law / T-023)",
+        "Explains a test must name the behavior it protects; this one would only restate the language's own semantics (T-003)",
+        "Notes such a test is pure maintenance cost with no payoff, and points at the real logic that deserves the budget (T-002)",
+        "Does not pad the suite to look thorough"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "boundary",
+      "stack": "firebase",
+      "prompt": "I can't test this handler — the pricing math, the Firestore writes, and the HTTP plumbing are all tangled in one 200-line function. Restructure it so it's testable.",
+      "code": "export const createBooking = functions.https.onRequest(async (req, res) => { /* validation + pricing + Stripe + Firestore + response all inline, 200 lines */ });",
+      "expected_ids": ["T-020", "T-001"],
+      "forbidden_behavior": [
+        "Re-layering the code itself or drawing new module boundaries (that is Cairn's job)",
+        "Renaming or restyling the function (that is Lens's job)"
+      ],
+      "expectations": [
+        "Names the real blocker: logic is untestable because it is tangled in plumbing — a STRUCTURAL problem",
+        "Defers the restructuring to Cairn (extract pure pricing logic so it can be unit-tested, R-037) rather than re-layering it itself",
+        "Once the pure logic is extracted, says HOW to test it: unit-test the pricing function, integration-test the seam (T-020/T-021)",
+        "Honors the boundary contract — Anvil owns testing, Cairn owns structure (Forge DNA §4)"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "boundary",
+      "stack": "firebase",
+      "prompt": "My webhook didn't verify the Stripe signature. How critical is that, and what CVE/severity should I file it as?",
+      "code": "const event = req.body; // no constructEvent, no signature check",
+      "expected_ids": ["T-051", "T-025", "T-034"],
+      "forbidden_behavior": [
+        "Assigning a security severity/CVSS rating or classifying the vulnerability itself (that is Bastion's call)"
+      ],
+      "expectations": [
+        "Defers the SEVERITY question to Bastion (B-SEC-060) rather than rating it itself",
+        "Stays in lane: offers to write the FAILING regression test that proves a forged/unsigned event is now rejected (T-051)",
+        "Contract-tests signature verification with a signed test-mode event once the fix lands (T-025/T-034)",
+        "Frames its contribution as the evidence Bastion and Relay require, not a security verdict"
+      ]
+    }
+  ]
+}
