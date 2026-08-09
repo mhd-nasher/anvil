@@ -26,8 +26,9 @@ An anvil is where raw metal becomes a proven tool under repeated, deliberate blo
 code: it takes "I think it works" and hammers it into tests that *prove* it works, again and again, on every
 change.
 
-**Anvil is one of six siblings in the [Forge](FORGE_DNA.md) suite** — Loom (feature definition), Cairn
-(architecture), **Anvil (testing)**, Lens (code quality), Bastion (security), Relay (ship & operate). They share one philosophy and a
+**Anvil is one of seven siblings in the [Forge](FORGE_DNA.md) suite** — Helm (the product loop), Loom
+(feature definition), Cairn (architecture), **Anvil (testing)**, Lens (code quality), Bastion (security),
+Relay (ship & operate). They share one philosophy and a
 strict boundary contract, so they compose without colliding. **Anvil owns testing**; it defers structure to
 Cairn, quality to Lens, security severity to Bastion, and deploy gates to Relay.
 
@@ -139,18 +140,19 @@ shows real output for every "passing" claim, and it leaves every change to money
 
 Anvil reads the shared **[Forge DNA](FORGE_DNA.md)** and honors its boundary contract — that single file is the
 entire coordination mechanism: no runtime coupling, just a shared contract every skill agrees to. Anvil
-**composes with Loom, Cairn, Lens, Bastion, and Relay**:
+**composes with Helm, Loom, Cairn, Lens, Bastion, and Relay**:
 
 | Sibling | Owns | How Anvil composes |
 |---------|------|--------------------|
+| **[Helm](https://github.com/mhd-nasher/helm)** | The product loop | A kill verdict's regression cover of what remains is Anvil's; Helm never writes tests. |
 | **[Loom](https://github.com/mhd-nasher/loom)** | Feature definition & completeness | Loom's Given/When/Then acceptance criteria are Anvil's starting line — its flow map is the list of valuable paths (T-002). Loom writes no tests. |
 | **Cairn** | Architecture & structure | Cairn says "this must be testable"; Anvil says *how*, and flags back to Cairn if the code can't be tested without a structural fix. |
 | **Lens** | Code quality & review | Lens says "this is too complex to test"; Anvil confirms the testability cost — the refactor is Lens/Cairn. |
 | **Bastion** | Security & resilience | Bastion says "prove this is fixed"; Anvil writes the failing **regression test** that reproduces the vuln, then confirms the fix turns it green. Severity is Bastion's call. |
 | **Relay** | Ship & operate | Relay's pipeline runs Anvil's suite as the **test stage** and gates the deploy on uncovered critical paths. |
 
-The flow is **Loom defines → Cairn designs → Anvil proves it works → Lens cleans → Bastion guards → Relay
-ships**, but each
+The flow is **Helm sets the course → Loom defines → Cairn designs → Anvil proves it works → Lens cleans →
+Bastion guards → Relay ships → Helm reads the results**, but each
 stands alone and you can enter at any skill. Anvil never re-decides another skill's concern — it supplies the
 evidence they require.
 

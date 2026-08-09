@@ -21,7 +21,7 @@ license: MIT
 > *Part of the **Forge** suite by Mohammed Nasher ([@mhd-nasher](https://github.com/mhd-nasher)). Reads the
 > shared [Forge DNA](./FORGE_DNA.md). **Owns testing** — what to test, at which level, what behavior coverage
 > is enough. Defers **structure** to Cairn, **code quality** to Lens, **security severity** to Bastion, and
-> **deploy gates** to Relay. Composes with Loom, Cairn, Anvil, Lens, Bastion, Relay.*
+> **deploy gates** to Relay. Composes with Helm, Loom, Cairn, Anvil, Lens, Bastion, Relay.*
 
 An anvil is where raw metal becomes a proven tool under repeated, deliberate blows. Anvil is the same for
 code: it takes "I think it works" and hammers it into tests that *prove* it works, again and again, on every
